@@ -5,7 +5,7 @@ import { analyse } from '../src/core/analysis';
 function parse(rows: string[]) {
   const s = rows.join('');
   const clues = [...s].map((c) => (/\d/.test(c) ? Number(c) : 0));
-  const marks = [...s].map((c) => (c === '#' ? 1 : 0));
+  const marks: number[] = [...s].map((c) => (c === '#' ? 1 : 0));
   return { w: rows[0].length, h: rows.length, clues, marks };
 }
 
@@ -42,6 +42,13 @@ describe('analyse', () => {
     const b = parse(['#1.', '1..', '..#']);
     const iso = analyse(b.w, b.h, b.clues, b.marks);
     expect(iso.walls.map((g) => g.isolated)).toEqual([true, false]);
+  });
+
+  it('treats a dot as a note that does not cut walls off', () => {
+    const { w, h, clues, marks } = parse(['#..', '...', '..#']);
+    marks[1] = marks[3] = 2;
+    const a = analyse(w, h, clues, marks);
+    expect(a.walls.map((g) => g.isolated)).toEqual([false, false]);
   });
 
   it('flags 2x2 pools', () => {

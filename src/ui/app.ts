@@ -5,6 +5,7 @@ import { DIFFICULTIES, Mark, type Difficulty, type Puzzle } from '../core/types'
 import { BoardView } from './boardView';
 import { detectLang, difficultyName, LANGS, setLang, t, tn, type Lang } from './i18n';
 import { formatTime, Timer } from './timer';
+import { trackPlay } from './track';
 
 const SAVE_KEY = 'nurikabe.save.v1';
 const BEST_KEY = 'nurikabe.best.v1';
@@ -61,6 +62,8 @@ export class App {
   private undoStack: number[][] = [];
   private redoStack: number[][] = [];
   private strokeStart: number[] | null = null;
+  /** a stroke only repaints cells that hold the same mark as the one it started on */
+  private strokeFrom: number = Mark.Unknown;
   private solved = false;
   private revealed = false;
   private paused = false;
@@ -86,7 +89,11 @@ export class App {
     });
     this.board = new BoardView($('#board'), {
       begin: (i, button) => this.beginStroke(i, button),
-      paint: (i, m) => this.paint(i, m),
+      paint: (i, m) => {
+        if (this.marks[i] !== this.strokeFrom) return;
+        this.paint(i, m);
+        trackPlay();
+      },
       end: () => this.endStroke(),
     });
     this.setupControls();
@@ -265,7 +272,7 @@ export class App {
     this.puzzle = puzzle;
     this.marks =
       marks && marks.length === puzzle.w * puzzle.h
-        ? marks.map((m) => (m === Mark.Wall ? Mark.Wall : Mark.Unknown))
+        ? marks.map((m) => (m === Mark.Wall || m === Mark.Empty ? m : Mark.Unknown))
         : new Array(puzzle.w * puzzle.h).fill(Mark.Unknown);
     this.undoStack = [];
     this.redoStack = [];
@@ -310,9 +317,13 @@ export class App {
     if (this.locked || this.puzzle!.clues[i] > 0) return null;
     this.showCursor = false;
     this.cursor = i;
-    // click toggles a wall; right-click always clears
-    const next = button === 'secondary' || this.marks[i] === Mark.Wall ? Mark.Unknown : Mark.Wall;
+    const cur = this.marks[i] as Mark;
+    // click toggles a wall; right-click toggles the dot (and clears a wall)
+    let next: Mark;
+    if (button === 'primary') next = cur === Mark.Wall ? Mark.Unknown : Mark.Wall;
+    else next = cur === Mark.Unknown ? Mark.Empty : Mark.Unknown;
     this.strokeStart = this.marks.slice();
+    this.strokeFrom = cur;
     return next;
   }
 
@@ -399,11 +410,13 @@ export class App {
     const cur = this.marks[c] as Mark;
     let target: Mark | null = null;
     if (k === ' ' || k === 'enter' || k === 'w' || k === 'x') target = cur === Mark.Wall ? Mark.Unknown : Mark.Wall;
+    else if (k === 'f') target = cur === Mark.Empty ? Mark.Unknown : Mark.Empty;
     else if (k === 'backspace' || k === 'delete' || k === '0') target = Mark.Unknown;
     if (target === null) return;
     e.preventDefault();
     this.showCursor = true;
     this.setCell(c, target);
+    trackPlay();
     this.render();
   }
 
@@ -433,17 +446,21 @@ export class App {
     this.wrong = new Set();
     this.marks.forEach((m, i) => {
       if (clues[i]) return;
-      if (m === Mark.Wall && solution[i] === 0) this.wrong.add(i);
+      if (this.isMistake(m, solution[i])) this.wrong.add(i);
     });
     this.toast(this.wrong.size ? tn('mistakes', this.wrong.size) : t('noMistakes'));
     this.flash();
+  }
+
+  private isMistake(mark: number, solution: number): boolean {
+    return (mark === Mark.Wall && solution === 0) || (mark === Mark.Empty && solution === 1);
   }
 
   /** Place one wall the solver can deduce from the player's correct walls (or point at a mistake). */
   private giveHint(): void {
     if (this.locked) return;
     const p = this.puzzle!;
-    const wrong = this.marks.findIndex((m, i) => !p.clues[i] && m === Mark.Wall && p.solution[i] === 0);
+    const wrong = this.marks.findIndex((m, i) => !p.clues[i] && this.isMistake(m, p.solution[i]));
     if (wrong >= 0) {
       this.wrong = new Set([wrong]);
       this.toast(t('cellWrong'));
@@ -452,7 +469,7 @@ export class App {
     }
     const state = new Uint8Array(p.w * p.h);
     this.marks.forEach((m, i) => {
-      state[i] = p.clues[i] ? ISL : m === Mark.Wall ? WALL : UNK;
+      state[i] = p.clues[i] || m === Mark.Empty ? ISL : m === Mark.Wall ? WALL : UNK;
     });
     const solver = new Solver(p.w, p.h, p.clues, state);
     const level = DIFFICULTY_LEVEL[p.grade];

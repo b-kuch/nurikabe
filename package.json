@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && tsc -p src/server && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "icons": "node scripts/make-icons.mjs"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
     "vitest": "^5.0.1"

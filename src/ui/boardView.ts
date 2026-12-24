@@ -67,8 +67,10 @@ export class BoardView {
       const wg = a.wallOf[i];
 
       el.classList.toggle('wall', m === Mark.Wall);
+      el.classList.toggle('empty', m === Mark.Empty);
       el.classList.toggle('complete', !!island?.complete && !island.error);
       el.classList.toggle('error', a.errorCells.has(i));
+      el.classList.toggle('unnumbered', island?.clueCells.length === 0);
       el.classList.toggle('pool', a.poolCells.has(i));
       el.classList.toggle('isolated', wg !== -1 && a.walls[wg].isolated);
       el.classList.toggle('wrong', opt.wrong.has(i));
@@ -90,7 +92,9 @@ export class BoardView {
           ? t('cell.clue', { n: clues[i] }) + (island?.complete ? t('cell.complete') : '')
           : m === Mark.Wall
             ? t('cell.wall')
-            : t('cell.empty');
+            : m === Mark.Empty
+              ? t('cell.dot')
+              : t('cell.empty');
       el.setAttribute('aria-label', t('cell.pos', { row: Math.floor(i / this.w) + 1, col: (i % this.w) + 1, label }));
     }
   }

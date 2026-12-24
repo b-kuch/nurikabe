@@ -40,7 +40,7 @@ export function analyse(w: number, h: number, clues: number[], marks: ArrayLike<
   const n = w * h;
   const adj = neighbours(w, h);
   const isWall = (i: number) => clues[i] === 0 && marks[i] === Mark.Wall;
-  const isUnknown = (i: number) => clues[i] === 0 && marks[i] === Mark.Unknown;
+  const isUnknown = (i: number) => clues[i] === 0 && marks[i] !== Mark.Wall;
 
   const errorCells = new Set<number>();
 

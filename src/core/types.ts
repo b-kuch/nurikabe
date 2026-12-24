@@ -2,6 +2,8 @@
 export const enum Mark {
   Unknown = 0,
   Wall = 1,
+  /** the player's note "I won't fill this": a reminder only, the rules treat the cell as unshaded */
+  Empty = 2,
 }
 
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
