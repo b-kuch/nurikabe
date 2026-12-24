@@ -2,12 +2,9 @@ import type { Analysis } from '../core/analysis';
 import { Mark } from '../core/types';
 import { t } from './i18n';
 
-/** touch has no second button, so its taps cycle through all marks */
-export type Button = 'primary' | 'secondary' | 'touch';
-
 export interface BoardInput {
   /** a stroke begins: returns the mark to paint, or null to ignore */
-  begin(cell: number, button: Button): Mark | null;
+  begin(cell: number, button: 'primary' | 'secondary'): Mark | null;
   paint(cell: number, mark: Mark): void;
   end(): void;
 }
@@ -73,6 +70,7 @@ export class BoardView {
       el.classList.toggle('empty', m === Mark.Empty);
       el.classList.toggle('complete', !!island?.complete && !island.error);
       el.classList.toggle('error', a.errorCells.has(i));
+      el.classList.toggle('unnumbered', island?.clueCells.length === 0);
       el.classList.toggle('pool', a.poolCells.has(i));
       el.classList.toggle('isolated', wg !== -1 && a.walls[wg].isolated);
       el.classList.toggle('wrong', opt.wrong.has(i));
@@ -111,8 +109,7 @@ export class BoardView {
     const i = this.cellAt(e);
     if (i < 0) return;
     e.preventDefault();
-    const button =
-      e.button === 2 || (e.button === 0 && (e.ctrlKey || e.shiftKey)) ? 'secondary' : e.pointerType === 'mouse' ? 'primary' : 'touch';
+    const button = e.button === 2 || (e.button === 0 && (e.ctrlKey || e.shiftKey)) ? 'secondary' : 'primary';
     this.stroke = this.input.begin(i, button);
     if (this.stroke === null) return;
     this.lastPainted = i;

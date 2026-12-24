@@ -2,7 +2,7 @@ import { analyse, type Analysis } from '../core/analysis';
 import { randomSeed } from '../core/rng';
 import { DIFFICULTY_LEVEL, ISL, Solver, UNK, WALL } from '../core/solver';
 import { DIFFICULTIES, Mark, type Difficulty, type Puzzle } from '../core/types';
-import { BoardView, type Button } from './boardView';
+import { BoardView } from './boardView';
 import { detectLang, difficultyName, LANGS, setLang, t, tn, type Lang } from './i18n';
 import { formatTime, Timer } from './timer';
 import { trackPlay } from './track';
@@ -313,16 +313,15 @@ export class App {
 
   // ---------------------------------------------------------------- input
 
-  private beginStroke(i: number, button: Button): Mark | null {
+  private beginStroke(i: number, button: 'primary' | 'secondary'): Mark | null {
     if (this.locked || this.puzzle!.clues[i] > 0) return null;
     this.showCursor = false;
     this.cursor = i;
     const cur = this.marks[i] as Mark;
+    // click toggles a wall; right-click toggles the dot (and clears a wall)
     let next: Mark;
-    // click toggles a wall; right-click toggles the dot (and clears a wall); tap cycles wall → dot → clear
     if (button === 'primary') next = cur === Mark.Wall ? Mark.Unknown : Mark.Wall;
-    else if (button === 'secondary') next = cur === Mark.Unknown ? Mark.Empty : Mark.Unknown;
-    else next = cur === Mark.Unknown ? Mark.Wall : cur === Mark.Wall ? Mark.Empty : Mark.Unknown;
+    else next = cur === Mark.Unknown ? Mark.Empty : Mark.Unknown;
     this.strokeStart = this.marks.slice();
     this.strokeFrom = cur;
     return next;

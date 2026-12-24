@@ -291,26 +291,18 @@ button.link {
   background: var(--muted);
 }
 
-/* invalid cells are crossed out; on clue cells the cross is faint so the number stays readable */
-.cell.error::after,
-.cell.wrong::after {
-  --cross: var(--ink);
-  content: '';
-  position: absolute;
-  inset: 14%;
-  pointer-events: none;
-  background:
-    linear-gradient(to top right, transparent calc(50% - 1.5px), var(--cross) 0 calc(50% + 1.5px), transparent 0),
-    linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--cross) 0 calc(50% + 1.5px), transparent 0);
+.cell.error:not(.wall) {
+  background: var(--bad-bg);
+  color: var(--bad);
 }
 
-.cell.wall.error::after,
-.cell.wall.wrong::after {
-  --cross: #fff;
-}
-
-.cell.clue.error::after {
-  opacity: 0.35;
+.cell.wall.pool,
+.cell.wall.isolated {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--bad) 75%, transparent) 4px 7px
+  );
 }
 
 .cell.wrong,
@@ -320,7 +312,22 @@ button.link {
 }
 
 .cell.wrong {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--bad);
+}
+
+/* an island without a number is crossed out rather than red */
+.cell.error.unnumbered {
+  background: var(--cell-bg);
+}
+
+.cell.unnumbered::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  pointer-events: none;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1.5px), var(--ink) 0 calc(50% + 1.5px), transparent 0),
+    linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--ink) 0 calc(50% + 1.5px), transparent 0);
 }
 
 .cell.hint {

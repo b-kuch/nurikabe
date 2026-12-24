@@ -47,9 +47,9 @@ const en = {
   'help.rules':
     'Shade cells as walls so that every number sits in an island of exactly that many cells, islands never touch each other orthogonally, all walls form one connected group, and no 2×2 block is entirely wall.',
   'help.controls':
-    '<b>Click</b> toggles a wall, <b>right-click</b> puts a dot on a cell you don’t want to fill (or clears it), and dragging paints. On a touch screen, <b>tap</b> to cycle wall → dot → empty. Keyboard: arrows move, <kbd>Space</kbd> toggles a wall, <kbd>F</kbd> toggles a dot, <kbd>Backspace</kbd> clears, <kbd>P</kbd> pauses, <kbd>N</kbd> starts a new game.',
+    '<b>Click</b> toggles a wall, <b>right-click</b> puts a dot on a cell you don’t want to fill (or clears it), and dragging paints. Keyboard: arrows move, <kbd>Space</kbd> toggles a wall, <kbd>F</kbd> toggles a dot, <kbd>Backspace</kbd> clears, <kbd>P</kbd> pauses, <kbd>N</kbd> starts a new game.',
   'help.colors':
-    'An island that is walled off with exactly its number of cells turns green. When walls are split into several groups each extra group gets its own color; a group that can no longer connect is crossed out, as are 2×2 wall pools and walled-off areas that are too small or have no number.',
+    'An island that is walled off with exactly its number of cells turns green. When walls are split into several groups each extra group gets its own color; a group that can no longer connect is striped red, as are 2×2 wall pools. A walled-off area that is too small turns red, and one with no number is crossed out.',
   linkCopied: 'Puzzle link copied',
   generationFailed: 'Generation failed',
   graded: ' (graded {grade})',
@@ -123,9 +123,9 @@ const pl: Dict = {
   'help.rules':
     'Zamaluj pola jako mury tak, aby każda liczba leżała na wyspie o dokładnie tylu polach, wyspy nie stykały się ze sobą bokami, wszystkie mury tworzyły jedną spójną grupę i żaden blok 2×2 nie był w całości murem.',
   'help.controls':
-    '<b>Kliknięcie</b> przełącza mur, <b>prawy przycisk</b> stawia kropkę na polu, którego nie chcesz zamalować (lub czyści pole), a przeciąganie maluje. Na ekranie dotykowym kolejne <b>stuknięcia</b> dają: mur → kropka → puste. Klawiatura: strzałki przesuwają kursor, <kbd>Spacja</kbd> przełącza mur, <kbd>F</kbd> przełącza kropkę, <kbd>Backspace</kbd> czyści, <kbd>P</kbd> pauzuje, <kbd>N</kbd> zaczyna nową grę.',
+    '<b>Kliknięcie</b> przełącza mur, <b>prawy przycisk</b> stawia kropkę na polu, którego nie chcesz zamalować (lub czyści pole), a przeciąganie maluje. Klawiatura: strzałki przesuwają kursor, <kbd>Spacja</kbd> przełącza mur, <kbd>F</kbd> przełącza kropkę, <kbd>Backspace</kbd> czyści, <kbd>P</kbd> pauzuje, <kbd>N</kbd> zaczyna nową grę.',
   'help.colors':
-    'Wyspa otoczona murem, która ma dokładnie tyle pól, ile wskazuje jej liczba, zmienia kolor na zielony. Gdy mury są podzielone na kilka grup, każda dodatkowa grupa ma własny kolor; grupa, która nie może się już połączyć, jest przekreślona — podobnie jak baseny murów 2×2 oraz odcięte obszary, które są za małe lub nie mają liczby.',
+    'Wyspa otoczona murem, która ma dokładnie tyle pól, ile wskazuje jej liczba, zmienia kolor na zielony. Gdy mury są podzielone na kilka grup, każda dodatkowa grupa ma własny kolor; grupa, która nie może się już połączyć, jest prążkowana na czerwono — podobnie jak baseny murów 2×2. Odcięty obszar, który jest za mały, staje się czerwony, a obszar bez liczby zostaje przekreślony.',
   linkCopied: 'Skopiowano link do łamigłówki',
   generationFailed: 'Nie udało się wygenerować łamigłówki',
   graded: ' (oceniony: {grade})',
