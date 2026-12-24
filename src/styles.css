@@ -283,18 +283,34 @@ button.link {
   color: var(--ok);
 }
 
-.cell.error:not(.wall) {
-  background: var(--bad-bg);
-  color: var(--bad);
+.cell.empty::before {
+  content: '';
+  width: 18%;
+  height: 18%;
+  border-radius: 50%;
+  background: var(--muted);
 }
 
-.cell.wall.pool,
-.cell.wall.isolated {
-  background-image: repeating-linear-gradient(
-    45deg,
-    transparent 0 4px,
-    color-mix(in srgb, var(--bad) 75%, transparent) 4px 7px
-  );
+/* invalid cells are crossed out; on clue cells the cross is faint so the number stays readable */
+.cell.error::after,
+.cell.wrong::after {
+  --cross: var(--ink);
+  content: '';
+  position: absolute;
+  inset: 14%;
+  pointer-events: none;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1.5px), var(--cross) 0 calc(50% + 1.5px), transparent 0),
+    linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--cross) 0 calc(50% + 1.5px), transparent 0);
+}
+
+.cell.wall.error::after,
+.cell.wall.wrong::after {
+  --cross: #fff;
+}
+
+.cell.clue.error::after {
+  opacity: 0.35;
 }
 
 .cell.wrong,
@@ -304,7 +320,7 @@ button.link {
 }
 
 .cell.wrong {
-  outline: 3px solid var(--bad);
+  outline: 3px solid var(--ink);
 }
 
 .cell.hint {
